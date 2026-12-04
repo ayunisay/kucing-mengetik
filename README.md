@@ -3,6 +3,14 @@
 Kucing kecil yang nongkrong di desktop Windows dan **ikut ngapa-ngapain kayak kamu**.
 Bisa juga diganti jadi 🐹 **hamster** atau 🦊 **fox**.
 
+## ⬇️ Download
+**[Download KucingKetik.exe (versi terbaru)](https://github.com/ayunisay/kucing-mengetik/releases/latest/download/KucingKetik.exe)** · [semua rilis](https://github.com/ayunisay/kucing-mengetik/releases)
+
+Cukup unduh lalu klik dua kali, tidak perlu install. Butuh Windows 10/11 (.NET Framework 4 sudah bawaan Windows).
+
+> Karena aplikasinya tidak ditandatangani, Windows SmartScreen mungkin menampilkan *"Windows protected your PC"*.
+> Klik **More info → Run anyway**. Aplikasi hanya mendeteksi *bahwa* tombol ditekan, tidak mencatat isi ketikan (lihat [Privasi](#privasi)).
+
 ## Jenis hewan & warna
 Pilih lewat menu **Jenis hewan** lalu **Warna** (menu Warna hanya menampilkan warna untuk hewan yang dipilih).
 
