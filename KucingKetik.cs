@@ -26,7 +26,7 @@ namespace KucingKetik
         public string Name;
         public Color Body, Outline, Stripe, Belly, InnerEar, Eye;
         public bool Pupil, Stripes;
-        public int Kind; // 0 = kucing, 1 = hamster, 2 = fox
+        public int Kind; // 0 = kucing, 1 = hamster
 
         public Palette(string name, int body, int outline, int stripe, int belly, int innerEar, int eye, bool pupil, bool stripes, int kind = 0)
         {
@@ -48,15 +48,10 @@ namespace KucingKetik
             new Palette("Putih",    0xF6F3EE, 0x7A6E66, 0xE8E2DA, 0xFFFFFF, 0xF6B6BE, 0x1E1A18, false, false, 1),
             new Palette("Abu-abu",  0xB8B2AC, 0x4A4440, 0x9A938C, 0xF2EFEA, 0xF2B3B8, 0x1A1817, false, false, 1),
             new Palette("Cokelat",  0x9B6A43, 0x3E2614, 0x7E5232, 0xF0DCC4, 0xE8A0A0, 0x1A1210, false, false, 1),
-            // fox (kind 2)
-            new Palette("Merah",    0xF07B2E, 0x6A2A0C, 0xD9601A, 0xFFF6EC, 0x4A2A1C, 0x2A1A10, false, false, 2),
-            new Palette("Arktik",   0xF2F4F7, 0x6E7682, 0xDDE2E8, 0xFFFFFF, 0x9AA3AE, 0x2A2E35, false, false, 2),
-            new Palette("Perak",    0x4A4E57, 0x15161A, 0x3A3D44, 0xE8E8EC, 0x24262B, 0xF2C14B, true,  false, 2),
-            new Palette("Fennec",   0xF1D3A1, 0x7A5530, 0xE2BC80, 0xFFF6E6, 0xF3B9A0, 0x2A1A10, false, false, 2),
         };
-        public static readonly string[] KindName = { "Kucing", "Hamster", "Fox" };
+        public static readonly string[] KindName = { "Kucing", "Hamster" };
 
-        // disimpan di config sebagai "Hewan/Warna" (mis. Fox/Arktik) supaya tidak geser kalau daftar diubah
+        // disimpan di config sebagai "Hewan/Warna" (mis. Hamster/Golden) supaya tidak geser kalau daftar diubah
         public string Key { get { return KindName[Kind] + "/" + Name; } }
 
         public static int Find(string v)
@@ -830,7 +825,7 @@ namespace KucingKetik
         DateTime mouseMoved = DateTime.MinValue;
         float lookX = 0, lookY = 0, wLookX = 0, wLookY = 0;
         bool hunting = false, wasNear = false, swipeRight = false, chasing = false;
-        bool wIdleAct = false; // aksi santai saat berhenti: hamster lari di roda, fox mengendus, kucing jilat kaki
+        bool wIdleAct = false; // aksi santai saat berhenti: hamster lari di roda, kucing jilat kaki
 
         // duduk di atas jendela aktif
         float wy = float.NaN, wvy = 0;        // posisi atas jendela kucing jalan (layar) & kecepatan jatuh
@@ -1014,7 +1009,7 @@ namespace KucingKetik
                     using (Graphics g = Begin(wcanvas)) DrawWalker(g, now, 1f);
                     wcanvas.Save(Path.Combine(folder, nm + "_jalan_" + states[i] + ".png"));
                 }
-                // aksi santai saat berhenti (roda / mengendus / jilat kaki)
+                // aksi santai saat berhenti (roda / jilat kaki)
                 wState = Walk.Diam; dir = 1; wIdleAct = true;
                 using (Graphics g = Begin(wcanvas)) DrawWalker(g, now, 1f);
                 wcanvas.Save(Path.Combine(folder, nm + "_santai.png"));
@@ -1024,11 +1019,7 @@ namespace KucingKetik
                 canvas.Save(Path.Combine(folder, nm + "_meja.png"));
                 music = m;
             }
-            // animasi khas: fox di puncak terkaman (t=0.4) & hamster ngunyah (t=1.1)
-            pal = Array.Find(Palette.All, p => p.Kind == 2); wState = Walk.Diam; dir = 1; chasing = true;
-            using (Graphics g = Begin(wcanvas)) DrawWalker(g, now, 0.4f);
-            wcanvas.Save(Path.Combine(folder, "anim_fox_terkam.png"));
-            chasing = false;
+            // animasi khas: hamster ngunyah (t=1.1)
             pal = Array.Find(Palette.All, p => p.Kind == 1);
             using (Graphics g = Begin(wcanvas)) DrawWalker(g, now, 1.1f);
             wcanvas.Save(Path.Combine(folder, "anim_hamster_ngunyah.png"));
@@ -2971,36 +2962,17 @@ namespace KucingKetik
                 }
                 else
                 {
-                    bool fox = pal.Kind == 2; // fox: telinga lebih tinggi & runcing
-                    if (fox && pal.Name == "Fennec")
-                    {
-                        // fennec: telinga sangat lebar, ujung condong keluar
-                        PointF[] fl = { P(70, 74 + hy), P(62, 14 + hy), P(122, 36 + hy) };
-                        PointF[] fr = { P(190, 74 + hy), P(198, 14 + hy), P(138, 36 + hy) };
-                        PointF[] fl2 = { P(80, 62 + hy), P(70, 26 + hy), P(110, 40 + hy) };
-                        PointF[] fr2 = { P(180, 62 + hy), P(190, 26 + hy), P(150, 40 + hy) };
-                        using (SolidBrush body = new SolidBrush(pal.Body))
-                        using (SolidBrush inner = new SolidBrush(pal.InnerEar))
-                        {
-                            g.FillPolygon(body, fl); g.DrawPolygon(ol, fl);
-                            g.FillPolygon(body, fr); g.DrawPolygon(ol, fr);
-                            g.FillPolygon(inner, fl2); g.FillPolygon(inner, fr2);
-                        }
-                    }
-                    else
-                    {
                     // (ujung telinga jangan di atas y=14, nanti terpotong kanvas)
-                    PointF[] le = { P(fox ? 76 : 78, (fox ? 64 : 62) + hy), P(fox ? 82 : 86, 14 + hy), P(fox ? 116 : 120, (fox ? 38 : 40) + hy) };
-                    PointF[] re = { P(fox ? 184 : 182, (fox ? 64 : 62) + hy), P(fox ? 178 : 174, 14 + hy), P(fox ? 144 : 140, (fox ? 38 : 40) + hy) };
-                    PointF[] le2 = { P(88, (fox ? 54 : 52) + hy), P(fox ? 86 : 91, (fox ? 24 : 27) + hy), P(fox ? 108 : 110, 42 + hy) };
-                    PointF[] re2 = { P(172, (fox ? 54 : 52) + hy), P(fox ? 174 : 169, (fox ? 24 : 27) + hy), P(fox ? 152 : 150, 42 + hy) };
+                    PointF[] le = { P(78, 62 + hy), P(86, 14 + hy), P(120, 40 + hy) };
+                    PointF[] re = { P(182, 62 + hy), P(174, 14 + hy), P(140, 40 + hy) };
+                    PointF[] le2 = { P(88, 52 + hy), P(91, 27 + hy), P(110, 42 + hy) };
+                    PointF[] re2 = { P(172, 52 + hy), P(169, 27 + hy), P(150, 42 + hy) };
                     using (SolidBrush body = new SolidBrush(pal.Body))
                     using (SolidBrush inner = new SolidBrush(pal.InnerEar))
                     {
                         g.FillPolygon(body, le); g.DrawPolygon(ol, le);
                         g.FillPolygon(body, re); g.DrawPolygon(ol, re);
                         g.FillPolygon(inner, le2); g.FillPolygon(inner, re2);
-                    }
                     }
                 }
 
@@ -3067,19 +3039,12 @@ namespace KucingKetik
                     }
                 }
 
-                if (pal.Kind == 2)
+                using (SolidBrush nose = new SolidBrush(Palette.C(0xE8838F)))
                 {
-                    // fox: hidung hitam lonjong + kilap kecil
-                    using (SolidBrush nose = new SolidBrush(Palette.C(0x1C1412))) g.FillEllipse(nose, 124, 92 + hy, 12, 8);
-                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(160, 255, 255, 255))) g.FillEllipse(hl, 127, 93.5f + hy, 3.5f, 2.2f);
+                    float ns = pal.Kind == 1 ? 3.5f : 5f; // hamster: hidung lebih kecil
+                    PointF[] n = { P(130 - ns, 94 + hy), P(130 + ns, 94 + hy), P(130, 94 + ns * 1.2f + hy) };
+                    g.FillPolygon(nose, n);
                 }
-                else
-                    using (SolidBrush nose = new SolidBrush(Palette.C(0xE8838F)))
-                    {
-                        float ns = pal.Kind == 1 ? 3.5f : 5f; // hamster: hidung lebih kecil
-                        PointF[] n = { P(130 - ns, 94 + hy), P(130 + ns, 94 + hy), P(130, 94 + ns * 1.2f + hy) };
-                        g.FillPolygon(nose, n);
-                    }
 
                 if (f.Tongue)
                     using (SolidBrush tg = new SolidBrush(Palette.C(0xF07A8C))) g.FillEllipse(tg, 131, 99 + hy, 6, 8);
@@ -3120,10 +3085,10 @@ namespace KucingKetik
                         g.DrawArc(m, 130, 96 + hy, 7, 7, 0, 180);
                     }
 
-                // kumis per hewan: kucing panjang, fox lebih pendek, hamster pendek & tipis dekat hidung
-                float wx = pal.Kind == 1 ? 112 : pal.Kind == 2 ? 102 : 98;   // pangkal (sisi kiri)
-                float wl = pal.Kind == 1 ? 18 : pal.Kind == 2 ? 24 : 34;     // panjang
-                using (Pen w = RoundPen(Color.FromArgb(pal.Kind == 1 ? 120 : 170, pal.Outline), pal.Kind == 1 ? 1.1f : pal.Kind == 2 ? 1.4f : 1.6f))
+                // kumis per hewan: kucing panjang, hamster pendek & tipis dekat hidung
+                float wx = pal.Kind == 1 ? 112 : 98;   // pangkal (sisi kiri)
+                float wl = pal.Kind == 1 ? 18 : 34;     // panjang
+                using (Pen w = RoundPen(Color.FromArgb(pal.Kind == 1 ? 120 : 170, pal.Outline), pal.Kind == 1 ? 1.1f : 1.6f))
                 {
                     g.DrawLine(w, wx, 96 + hy, wx - wl, 91 + hy);
                     g.DrawLine(w, wx, 101 + hy, wx - wl, 104 + hy);
@@ -4344,12 +4309,11 @@ namespace KucingKetik
             using (Pen hl = RoundPen(Color.FromArgb(120, 255, 255, 255), 2f)) g.DrawLine(hl, 21, 134, 21, 145);
         }
 
-        // bekal makan siang per hewan: kucing = ikan, hamster = biji bunga matahari, fox = buah beri
+        // bekal makan siang per hewan: kucing = ikan, hamster = biji bunga matahari
         void DrawFish(Graphics g, bool full)
         {
             using (Pen o = new Pen(Palette.C(0x9A9A9A), 1.5f)) FillDrawEllipse(g, Palette.C(0xF4F4F4), o, 198, 145, 54, 11);
             if (pal.Kind == 1) { DrawSeeds(g, full ? 7 : 3); return; }
-            if (pal.Kind == 2) { DrawBerries(g, full ? 7 : 3); return; }
             GraphicsState st = g.Save();
             if (!full) { g.TranslateTransform(225, 146); g.ScaleTransform(0.6f, 0.6f); g.TranslateTransform(-225, -146); } // ikan kecil
             PointF[] tail = { P(232, 145), P(246, 137), P(244, 152) };
@@ -4378,20 +4342,6 @@ namespace KucingKetik
                     g.DrawLine(w, -4, 0, 4, 0);
                     g.Restore(st);
                 }
-        }
-
-        void DrawBerries(Graphics g, int count)
-        {
-            // buah beri merah & biru + sehelai daun
-            float[,] b = { { 206, 140, 0 }, { 217, 138, 1 }, { 228, 140, 0 }, { 239, 141, 1 }, { 212, 131, 1 }, { 223, 130, 0 }, { 233, 132, 0 } };
-            if (count > 4) using (SolidBrush leaf = new SolidBrush(Palette.C(0x5FAE5A))) g.FillEllipse(leaf, 228, 122, 18, 8);
-            for (int i = 0; i < Math.Min(count, b.GetLength(0)); i++)
-            {
-                bool blue = b[i, 2] > 0;
-                using (Pen o = RoundPen(Palette.C(blue ? 0x2C3A78 : 0x8A1E2A), 1.5f))
-                    FillDrawEllipse(g, Palette.C(blue ? 0x4E64C8 : 0xE0384E), o, b[i, 0] - 5.5f, b[i, 1] - 5.5f, 11, 11);
-                using (SolidBrush hl = new SolidBrush(Color.FromArgb(170, 255, 255, 255))) g.FillEllipse(hl, b[i, 0] - 3, b[i, 1] - 3.5f, 3, 3);
-            }
         }
 
         // tangan mencakar ke arah kursor; kalau pas kena -> "ketangkep"
@@ -4725,21 +4675,7 @@ namespace KucingKetik
 
             bool idleAct = wIdleAct && wState == Walk.Diam && !chasing;
             if (pal.Kind == 1 && wState == Walk.Diam && !chasing && !idleAct && t % 10f < 3f) Chew(f, t); // hamster ngemil pas berhenti
-            if (pal.Kind == 2 && idleAct) sway = (float)Math.Sin(t * 8) * 12f; // fox mengibas ekor sambil mengendus
             if (pal.Kind == 0 && idleAct) { f.Eyes = 1; f.Tongue = true; }     // kucing jilat kaki
-            if (pal.Kind == 2 && chasing && wState == Walk.Diam)
-            {
-                // fox menerkam kursor: jongkok -> lompat melengkung (hidung naik lalu menukik)
-                float jp = (t % 1.6f) / 1.6f;
-                if (jp < 0.5f)
-                {
-                    float a = jp / 0.5f;
-                    g.TranslateTransform(110, 100);
-                    g.RotateTransform(-12f * (float)Math.Cos(a * Math.PI));
-                    g.TranslateTransform(-110, -100 - (float)Math.Sin(a * Math.PI) * 22f);
-                }
-                else g.TranslateTransform(0, (float)Math.Sin((jp - 0.5f) / 0.5f * Math.PI) * 3f); // jongkok siap-siap
-            }
 
             if (wState == Walk.Tidur)
             {
@@ -4767,8 +4703,6 @@ namespace KucingKetik
                         FillDrawEllipse(g, pal.Body, ol, 156, 132, 20, 11);
                     }
                     DrawSmallHead(g, f, 160, 104);
-                    // fox: ekor tebal melingkar ke depan, menutupi dagu
-                    if (pal.Kind == 2) DrawTail(g, P(64, 122), P(40, 152), P(150, 158), P(184, 130), 14);
                 }
                 g.Restore(flip);
                 DrawZzz(g, t, dir > 0 ? 176 : 14, 34);
@@ -4817,8 +4751,7 @@ namespace KucingKetik
             if (!lick) DrawLeg(g, 146, wPhase, amp, pal.Body);
 
             float bob = moving ? (float)Math.Abs(Math.Sin(wPhase)) * 2.5f : 0f;
-            if (pal.Kind == 2 && idleAct) DrawSmallHead(g, f, 166, 104 + (float)Math.Sin(t * 10) * 1.5f); // mengendus tanah
-            else DrawSmallHead(g, f, 148, 66 - bob);
+            DrawSmallHead(g, f, 148, 66 - bob);
             if (lick)
             {
                 // kaki depan diangkat ke mulut, naik-turun seperti menjilat
@@ -4832,18 +4765,12 @@ namespace KucingKetik
             if (petting) DrawHearts(g, now, dir > 0 ? 120 : 40, 24);
         }
 
-        // ekor per spesies: kucing = tipis, fox = tebal + ujung putih, hamster = tidak kelihatan
+        // ekor per spesies: kucing = tipis, hamster = tidak kelihatan
         void DrawTail(Graphics g, PointF p0, PointF p1, PointF p2, PointF p3, float w)
         {
             if (pal.Kind == 1) return;
-            float k = pal.Kind == 2 ? 1.7f : 1f;
-            using (Pen a = RoundPen(pal.Outline, w * k)) g.DrawBezier(a, p0, p1, p2, p3);
-            using (Pen b = RoundPen(pal.Body, (w - 5) * k)) g.DrawBezier(b, p0, p1, p2, p3);
-            if (pal.Kind == 2)
-            {
-                float r = (w - 5) * k * 0.62f;
-                FillDrawEllipse(g, pal.Belly, null, p3.X - r, p3.Y - r, r * 2, r * 2);
-            }
+            using (Pen a = RoundPen(pal.Outline, w)) g.DrawBezier(a, p0, p1, p2, p3);
+            using (Pen b = RoundPen(pal.Body, w - 5)) g.DrawBezier(b, p0, p1, p2, p3);
         }
 
         // kaki hamster: cuma telapak kecil yang ngintip di bawah badan

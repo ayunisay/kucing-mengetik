@@ -1,7 +1,7 @@
 # 🐱 Kucing Mengetik
 
 Kucing kecil yang nongkrong di desktop Windows dan **ikut ngapa-ngapain kayak kamu**.
-Bisa juga diganti jadi 🐹 **hamster** atau 🦊 **fox**.
+Bisa juga diganti jadi 🐹 **hamster**.
 
 ## ⬇️ Download
 **[Download KucingKetik.exe (versi terbaru)](https://github.com/ayunisay/kucing-mengetik/releases/latest/download/KucingKetik.exe)** · [semua rilis](https://github.com/ayunisay/kucing-mengetik/releases)
@@ -18,13 +18,12 @@ Pilih lewat menu **Jenis hewan** lalu **Warna** (menu Warna hanya menampilkan wa
 |---|---|---|
 | 🐱 Kucing | Oren, Abu-abu, Hitam, Putih | Telinga runcing, belang, ekor panjang, kumis panjang |
 | 🐹 Hamster | Golden, Putih, Abu-abu, Cokelat | Telinga bulat, pipi tembem, gigi depan, ekor tidak kelihatan, kaki pendek lari kecil-kecil |
-| 🦊 Fox | Merah, Arktik, Perak, Fennec | Telinga tinggi (Fennec: sangat lebar), moncong putih, hidung hitam, ekor tebal berujung putih |
 
 Tiap hewan punya:
-- **Bekal di piring:** ikan / kuaci / buah beri. Sepanjang hari ada camilan kecil, penuh saat makan siang.
-- **Pose tidur:** kucing meringkuk, hamster jadi bola, fox melingkar dengan ekor menutupi dagu.
-- **Animasi khas:** hamster mengunyah dengan pipi menggembung, fox **menerkam** kursor yang dikejarnya.
-- **Aksi santai saat berhenti jalan:** hamster lari di roda, fox mengendus tanah, kucing menjilat kaki.
+- **Bekal di piring:** ikan / kuaci. Sepanjang hari ada camilan kecil, penuh saat makan siang.
+- **Pose tidur:** kucing meringkuk, hamster jadi bola.
+- **Animasi khas:** hamster mengunyah dengan pipi menggembung.
+- **Aksi santai saat berhenti jalan:** hamster lari di roda, kucing menjilat kaki.
 
 ## Aktivitas (otomatis sesuai aplikasi yang aktif)
 | Kamu lagi... | Kucingnya... |
@@ -232,7 +231,7 @@ Matikan lewat menu **Momen & cuaca → Tanpa cuaca**.
 
 ## Kustomisasi kode
 Semua ada di `KucingKetik.cs`:
-- `Palette.All`: warna per hewan (`Kind`: 0 kucing, 1 hamster, 2 fox)
+- `Palette.All`: warna per hewan (`Kind`: 0 kucing, 1 hamster)
 - `Apps`: daftar aplikasi bawaan per aktivitas
 - `WanderAfterSeconds`, `SleepOutSeconds`, `WalkSpeed`: perilaku jalan-jalan
 - `DrawHome`, `DrawHead`, `DrawWalker`: gambar kucing (kanvas meja 260×200, kanvas jalan 220×150)
