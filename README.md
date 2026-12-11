@@ -33,6 +33,9 @@ Tiap hewan punya:
 | Di Antigravity / VS Code / terminal | Pakai kacamata, main laptop, wajah kena cahaya layar |
 | Nonton YouTube / Netflix / VLC | Makan popcorn + minum soda, wajah kena cahaya layar warna-warni |
 | Main game / emulator / layar penuh | Pegang stik, alis serius, melet, keringetan kalau lagi seru |
+| Meeting / Call (Zoom, Teams, Google Meet, Webex, Skype) | Pakai headset ber-mikrofon, manggut saat ada suara, nyatet di notepad + mode **Jangan Ganggu** (tunda balon chat) |
+| Desain / Menggambar (Figma, Photoshop, Krita, Canva, Paint, dll.) | Pakai topi baret seniman, megang *stylus* yang ikut gerak di atas *drawing tablet* sesuai kursor |
+| Baca / Scroll (PDF reader atau scroll halaman browser) | Pakai kacamata baca, buka buku di meja, mata menyusuri teks & animasi balik halaman saat di-*scroll* |
 | Dengerin lagu (Spotify, YouTube M/V / lirik / playlist / lofi, YouTube Music, SoundCloud, dll.) | Pakai headphone, kepala goyang, ada not musik. Bisa digabung: nonton M/V = popcorn + headphone |
 
 Headphone hanya dipakai kalau **benar-benar ada suara** (dibaca dari level audio Windows), jadi kalau lagu di-pause, headphone dilepas.
@@ -62,6 +65,9 @@ Jendelanya digeser → dia ikut terbawa. Jendelanya diminimize/ditutup/dimaksima
 ### Reaksi ke kamu
 - **Balik setelah ≥5 menit pergi:** lompat-lompat, melambai, konfeti, hati beterbangan + balon "Kamu balik!!"
 - **Ngetik super cepat (≥7 tombol/detik, ±84 WPM):** panik: mata melotot, keringat bercucuran, garis-garis cepat
+- **Backspace beruntun (≥4x cepat atau ditahan):** kesal/pusing: mata `> <`, kepala geleng cepat, tanda merah di kepala
+- **Tekan Enter setelah ketik panjang (≥12 ketukan):** puas: lompat kecil, mata `^ ^`, kilau `✦ ✓`
+- **Ctrl+C / Ctrl+V:** kepo/kaget: mata membesar & tanda `!` biru
 - **Disembunyikan ≥10 menit:** sesekali **ngintip** dari tepi kanan layar; klik kepalanya untuk memunculkan lagi
 
 Tanggal ulang tahun diatur di `settings.ini`: `Ultah=14-12` (format `tanggal-bulan`).
@@ -70,7 +76,65 @@ Tanggal ulang tahun diatur di `settings.ini`: `Ultah=14-12` (format `tanggal-bul
 - Hitungan istirahat mulai dari nol lagi kalau kamu benar-benar istirahat (diam 5 menit).
 - Menu: **Pengingat istirahat** (Mati / 30 / 45 / 60 / 90 menit, ada "Coba sekarang") dan **Sapaan pagi / makan siang / malam**.
 - Untuk ngecek: `KucingKetik.exe --jam=23:30 --tes-malam` (juga `--tes-pagi`, `--tes-siang`, `--tes-istirahat`,
-  `--tes-sambut`, `--tes-jumat`, `--tes-ultah`, `--tes-jendela`, `--tes-intip`).
+  `--tes-sambut`, `--tes-chat`, `--tes-jumat`, `--tes-ultah`, `--tes-jendela`, `--tes-intip`, `--tes-meeting`, `--tes-desain`, `--tes-baca`, `--tes-kesal`, `--tes-puas`).
+
+## 🎉 Momen & cuaca
+Menu klik kanan **Momen & cuaca** (kostum hari besar on/off, pilihan cuaca, reaksi baterai on/off).
+
+| Momen | Kapan | Yang terjadi |
+|---|---|---|
+| Tahun Baru | 1 Januari | Topi pesta, terompet di meja, kembang api kecil, lompat-lompat + ucapan |
+| Ramadan – sahur | 03.00–04.30 | Sepiring nasi + telur ceplok yang masih berasap |
+| Ramadan – ngabuburit | 75 menit sebelum buka | Jam meja yang jarumnya muter, "bentar lagi buka~" |
+| Ramadan – buka | `Buka` s/d 40 menit setelahnya | Kurma + es teh. Selama Ramadan tidak ada kopi pagi & ajakan makan siang |
+| Lebaran | 1–2 Syawal | Peci, ketupat di meja, "Mohon maaf lahir dan batin" |
+| 17 Agustus | 17 Agustus | Ikat kepala merah putih, bendera di meja, **lomba makan kerupuk** (kerupuk gantung makin habis digigit) |
+| Natal | 24–26 Desember | Topi santa, pohon natal kelap-kelip |
+
+Ucapan tiap momen muncul **sekali sehari** (Ramadan: sahur, ngabuburit & buka masing-masing sekali), ikut pengaturan **Sapaan**.
+Tanggal Ramadan & Lebaran dihitung otomatis dengan kalender Umm al-Qura, yang **bisa beda 1 hari** dengan sidang isbat.
+Kalau beda, isi manual di `settings.ini`:
+```ini
+Lebaran=2027-03-10     ; boleh beberapa tahun, pisahkan koma. Ramadan = 30 hari sebelumnya
+Buka=18:05             ; jam buka puasa (maghrib) di kotamu
+```
+
+**Cuaca online (cuaca asli di kotamu):** klik kanan → **Momen & cuaca → Atur kota...**, ketik nama kota, **Enter**, lalu pilih dari daftar
+(lengkap dengan kabupaten & provinsi, kota di Indonesia didahulukan, langsung kelihatan cuacanya sekarang) → **Simpan**.
+Jendela ini juga muncul otomatis waktu pertama kali memilih **Cuaca online**. Bisa juga koordinat `-6.9, 107.6`,
+atau edit manual baris `Kota=` di `settings.ini`. Data dari [Open-Meteo](https://open-meteo.com) (gratis, tanpa akun), dicek tiap 20 menit.
+
+| Cuaca di luar | Kucing |
+|---|---|
+| Cerah | Tidak ada efek |
+| Berawan / mendung / kabut | Dua awan di pojok, bergeser pelan |
+| Gerimis | Rintik tipis + **topi payung** |
+| Hujan | Rintik + cipratan di meja + kilat sesekali + topi payung (juga saat jalan-jalan) |
+| Hujan petir | Awan gelap, hujan deras miring, kilat sering |
+| Salju | Butiran salju, tumpukan salju di meja, kucing pakai **syal** |
+
+- **Offline = tidak ada cuaca.** Saat tidak tersambung internet, gagal ambil data, atau data sudah lebih dari 45 menit, efek cuaca disembunyikan. WiFi putus atau nyambung langsung dicek ulang.
+- **Dekorasi Natal:** 24 Des – 1 Jan, kalau cuaca cerah atau berawan, turun salju + syal (tetap hanya saat online)
+- Saat cuaca berubah jadi gerimis, hujan, atau petir, kucing berkomentar sekali (ikut pengaturan **Sapaan**)
+- Status sekarang terlihat di menu (mis. `Cuaca: Hujan di Kota Bandung` / `Cuaca: offline, disembunyikan`). Pilih **Tanpa cuaca** untuk mematikan
+
+**Baterai laptop:** di bawah 20% dan tidak dicas, kucing lemas (kepala turun, mata sayu, ikon baterai merah berkedip). Begitu charger dicolok, dia kaget senang dan muncul petir kuning kecil. Di PC tanpa baterai fitur ini diam saja.
+
+Untuk ngecek: `--tes-tahunbaru`, `--tes-sahur`, `--tes-ngabuburit`, `--tes-buka`, `--tes-lebaran`, `--tes-17an`, `--tes-natal`,
+`--tes-mendung`, `--tes-gerimis`, `--tes-hujan`, `--tes-petir`, `--tes-salju` (tanpa internet),
+`--tes-baterai` (10 detik pura-pura lowbat, lalu pura-pura dicolok). Ucapan muncul begitu kamu mengetik.
+
+## 💬 Chat stream (ngobrol lewat ketikan, tanpa suara)
+Buat streamer yang nggak pakai mic: tekan **Ctrl+Alt+C** (atau menu **Chat ke penonton...**), ketik, lalu **Enter**.
+Pesanmu muncul di **balon chat di atas kepala kucing**, dan fokus balik lagi ke aplikasi/game sebelumnya.
+
+- Selama kamu ngetik, balon menampilkan titik-titik **"lagi ngetik..."** dan kucingnya ikut mukul keyboard
+- **Esc** = batal, **↑** = isi lagi pesan terakhir, maksimal 120 huruf. Lama tampil menyesuaikan panjang pesan (4–15 detik)
+- Balon chat tetap muncul walau mode OBS sedang **Jangan Ganggu**, dan ikut tergambar di jendela **Mode OBS** (jendelanya sekarang lebih tinggi, ada ruang balon di atas kucing)
+- Kotak ketiknya **tidak ikut terekam** OBS / screen share (Windows 10 2004+), jadi penonton cuma lihat balon kucingnya
+- Hanya teks yang kamu ketik **di kotak chat** yang ditampilkan, tidak pernah disimpan. Ketikan di aplikasi lain tetap tidak dibaca
+- Ganti tombol pintas di `settings.ini`: `ChatKey=Ctrl+Shift+Enter` (kosongkan untuk mematikan). Kalau bentrok dengan aplikasi lain, muncul notifikasi di tray
+- Untuk ngecek: `KucingKetik.exe --tes-chat`
 
 ## Fitur lain
 - Klik kucing = dielus (mata ^ ^ + hati)
@@ -79,6 +143,7 @@ Tanggal ulang tahun diatur di `settings.ini`: `Ultah=14-12` (format `tanggal-bul
 - Ukuran: Kecil, Sedang, Besar
 - Hemat CPU: kecepatan gambar turun otomatis saat diam lama, tidur, atau disembunyikan
 - Mode tembus klik, opsi jalan otomatis saat Windows mulai
+- **Mode OBS (Green Screen):** menu klik kanan **Mode OBS (Green Screen)** memunculkan jendela `Kucing Ketik - OBS` dengan latar Hijau / Biru / Magenta untuk *Window Capture* + filter *Chroma Key* di OBS/streaming (tetap aktif walau kucing desktop disembunyikan)
 - Transparan, selalu di atas, tidak muncul di taskbar/Alt+Tab, dan tidak mencuri fokus saat diklik
 
 ## Build & jalankan
@@ -99,15 +164,22 @@ AppLaptop=myeditor
 AppNonton=myplayer
 AppGame=hollowknight, mygame
 AppMusik=memusic
+AppMeeting=discord
+AppDesain=aseprite
+AppBaca=sumatrapdf
 ```
 
 Nama proses aplikasi yang sedang aktif terlihat di baris **"Sekarang: ..."** pada menu. Perubahan langsung terbaca, tanpa restart.
-Aktivitas juga bisa dikunci manual (Ngetik / Main laptop / Nonton / Main game).
+Aktivitas juga bisa dikunci manual (Ngetik / Main laptop / Nonton / Main game / Meeting / Call / Desain / Baca).
 
 ## Privasi
 Aplikasi hanya mendeteksi *bahwa* tombol ditekan, **tidak mencatat apa yang diketik**.
 Untuk menentukan aktivitas, ia membaca nama proses dan judul jendela yang aktif, tapi tidak menyimpannya.
 Yang disimpan hanya pengaturan dan jumlah ketukan di `%APPDATA%\KucingKetik\settings.ini`.
+
+Satu-satunya fitur yang memakai internet adalah **cuaca online**, dan hanya kalau `Kota=` diisi. Yang dikirim ke Open-Meteo
+cuma nama kota (sekali, untuk mencari koordinat) lalu koordinat kota tiap 20 menit. Tidak ada data ketikan atau aktivitas yang dikirim.
+Matikan lewat menu **Momen & cuaca → Tanpa cuaca**.
 
 ## Kustomisasi kode
 Semua ada di `KucingKetik.cs`:
