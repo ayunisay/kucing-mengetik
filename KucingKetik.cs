@@ -222,6 +222,11 @@ namespace KucingKetik
         public string LastPagi = "", LastSiang = "";
         public string Ultah = "14-12", LastUltah = ""; // tanggal ulang tahun (tgl-bln) -> topi pesta, kue & ucapan
         public string ChatKey = "Ctrl+Alt+C"; // tombol pintas kotak chat stream (kosong = mati)
+        public string EmoteKey = "Ctrl+Alt";  // emote cepat: EmoteKey + 1..5 (kosong = mati)
+        public string PapanMulai = "Bentar lagi mulai~", PapanEnding = "Makasih udah nonton!"; // tulisan papan scene
+        public string BrbKet = "Sholat dulu~"; public int BrbMin = 5; // keterangan & lama BRB (diatur lewat menu Papan scene > BRB...)
+        public string LiveMulai = ""; // waktu mulai timer live (diisi otomatis, supaya timer tetap jalan walau aplikasi dibuka ulang)
+        public bool Lagu = true; // tampilkan judul lagu Spotify yang sedang diputar di depan meja
         public bool Momen = true;   // kostum & ucapan hari besar (Tahun Baru, Ramadan, Lebaran, 17 Agustus, Natal)
         public int Cuaca = 0;       // 0 cuaca online (sesuai Kota), 1 mati
         public string Kota = "";    // nama kota untuk cuaca online, mis. "Bandung" (atau koordinat "-6.9, 107.6")
@@ -297,6 +302,13 @@ namespace KucingKetik
                         case "Ultah": s.Ultah = v; break;
                         case "LastUltah": s.LastUltah = v; break;
                         case "ChatKey": s.ChatKey = v; break;
+                        case "EmoteKey": s.EmoteKey = v; break;
+                        case "PapanMulai": s.PapanMulai = v; break;
+                        case "BrbKet": s.BrbKet = v; break;
+                        case "BrbMin": int.TryParse(v, out s.BrbMin); break;
+                        case "LiveMulai": s.LiveMulai = v; break;
+                        case "Lagu": s.Lagu = v == "1"; break;
+                        case "PapanEnding": s.PapanEnding = v; break;
                         case "Momen": s.Momen = v == "1"; break;
                         case "Cuaca": int.TryParse(v, out s.Cuaca); break;
                         case "Kota": s.Kota = v; break;
@@ -324,6 +336,7 @@ namespace KucingKetik
             if (s.ObsMode < 0 || s.ObsMode > 3) s.ObsMode = 0;
             if (s.BreakMin < 0 || s.BreakMin > 600) s.BreakMin = 60;
             if (s.Cuaca < 0 || s.Cuaca > 1) s.Cuaca = 0;
+            if (s.BrbMin < 0 || s.BrbMin > 180) s.BrbMin = 5;
             return s;
         }
 
@@ -346,6 +359,10 @@ namespace KucingKetik
                     "Counter=" + B(Counter), "Mouse=" + B(Mouse), "ClickThrough=" + B(ClickThrough), "Walk=" + B(Walk),
                     "BreakMin=" + BreakMin, "Greet=" + B(Greet), "LastPagi=" + LastPagi, "LastSiang=" + LastSiang, "Ultah=" + Ultah, "LastUltah=" + LastUltah,
                     "ChatKey=" + ChatKey,
+                    "# Emote cepat: EmoteKey + 1 tepuk tangan, 2 kaget, 3 ketawa, 4 sedih, 5 GG  (kosong = mati)",
+                    "EmoteKey=" + EmoteKey,
+                    "# Papan scene: EmoteKey + 6 starting soon, + 7 BRB, + 8 ending, + 0 tutup. Tulisan papan bisa diganti:",
+                    "PapanMulai=" + PapanMulai, "BrbKet=" + BrbKet, "BrbMin=" + BrbMin, "LiveMulai=" + LiveMulai, "Lagu=" + B(Lagu), "PapanEnding=" + PapanEnding,
                     "",
                     "# Cuaca online (Open-Meteo, butuh internet; offline = cuaca tidak muncul). Cuaca: 0 online, 1 mati",
                     "# Kota: nama kotamu, mis. Kota=Bandung  (boleh \"Bandung, Jawa Barat\" atau koordinat \"-6.9, 107.6\")",
@@ -674,6 +691,59 @@ namespace KucingKetik
     }
 
     // ---------------------------------------------------------
+    //  Jendela "BRB": keterangan + lama waktu, ada tombol cepat
+    // ---------------------------------------------------------
+    class BrbDialog : Form
+    {
+        public Action<string, int> Started;
+        readonly TextBox ket = new TextBox();
+        readonly NumericUpDown min = new NumericUpDown();
+
+        public BrbDialog(string current, int minutes)
+        {
+            Text = "BRB";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false; MinimizeBox = false;
+            TopMost = true;
+            StartPosition = FormStartPosition.CenterScreen;
+            Font = new Font("Segoe UI", 9.5f);
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(380, 212);
+
+            Label l1 = new Label(); l1.Text = "Keterangan:"; l1.SetBounds(12, 12, 356, 20);
+            ket.SetBounds(12, 34, 356, 26); ket.MaxLength = 40; ket.Text = current;
+            string[][] presets = { new[] { "Sholat", "Sholat dulu~" }, new[] { "Makan", "Makan dulu~" }, new[] { "Toilet", "Ke toilet bentar~" }, new[] { "Minum", "Ambil minum dulu~" } };
+            List<Control> ctl = new List<Control> { l1, ket };
+            for (int i = 0; i < presets.Length; i++) // tombol cepat, 4 sejajar
+            {
+                string val = presets[i][1];
+                Button b = new Button(); b.Text = presets[i][0];
+                b.SetBounds(12 + i * 90, 68, 86, 28);
+                b.Click += delegate { ket.Text = val; ket.Focus(); ket.SelectAll(); };
+                ctl.Add(b);
+            }
+            Label l2 = new Label(); l2.Text = "Waktu (menit):"; l2.AutoSize = true; l2.Location = new Point(12, 114);
+            min.SetBounds(130, 111, 66, 26); min.Minimum = 0; min.Maximum = 180; min.Value = Math.Max(0, Math.Min(180, minutes));
+            Label l3 = new Label(); l3.Text = "0 = tanpa timer"; l3.ForeColor = Color.Gray; l3.SetBounds(204, 114, 164, 22);
+            Button cancel = new Button(); cancel.Text = "Batal"; cancel.SetBounds(160, 168, 92, 30);
+            Button go = new Button(); go.Text = "Mulai BRB"; go.SetBounds(260, 168, 108, 30);
+            ctl.AddRange(new Control[] { l2, min, l3, cancel, go });
+            Controls.AddRange(ctl.ToArray());
+            AcceptButton = go; CancelButton = cancel;
+            cancel.Click += delegate { Close(); };
+            go.Click += delegate
+            {
+                string k = ket.Text.Trim();
+                if (k.Length == 0) k = "Bentar ya~";
+                if (Started != null) Started(k, (int)min.Value);
+                Close();
+            };
+            Shown += delegate { ket.Focus(); ket.SelectAll(); };
+        }
+    }
+
+    // ---------------------------------------------------------
     //  Jendela green screen untuk OBS / streaming (Window Capture)
     // ---------------------------------------------------------
     class ObsWindow : Form
@@ -781,6 +851,7 @@ namespace KucingKetik
         DateTime welcomeStart = DateTime.MinValue;
         bool welcomePending = false;
         static float cheer, cheerT;   // 0..1 tangan melambai (dipakai StretchPaws)
+        static float clapK;           // 0..1 tepuk tangan (emote)
         static bool testJumat = false; // --tes-jumat: paksa kacamata hitam
 
         static bool testUltah = false; // --tes-ultah
@@ -791,6 +862,9 @@ namespace KucingKetik
         PointF swipeTarget, caughtAt;
 
         bool fgMusic = false, spotifyOn = false, browserMusic = false, music = false;
+        string songTitle = "", testSong = null; // lagu Spotify yang sedang diputar
+        DateTime songNew = DateTime.MinValue;
+        bool SongShown { get { return cfg.Lagu && songTitle.Length > 0; } }
         DateTime lastSound = DateTime.MinValue;
         string detected = "-";
         Dictionary<uint, string[]> procCache = new Dictionary<uint, string[]>();
@@ -864,6 +938,8 @@ namespace KucingKetik
             kbHook = Native.SetWindowsHookEx(13, kbProc, mod, 0); // WH_KEYBOARD_LL
             msHook = Native.SetWindowsHookEx(14, msProc, mod, 0); // WH_MOUSE_LL
             RegisterChatKey();
+            RegisterEmoteKeys();
+            RestoreLive();
             // WiFi putus / nyambung -> cek ulang cuaca beberapa detik kemudian (offline = cuaca langsung hilang)
             netChanged = delegate
             {
@@ -905,6 +981,14 @@ namespace KucingKetik
             if (Array.IndexOf(args, "--tes-baca") > 0) modeOverride = (int)Act.Baca;
             if (Array.IndexOf(args, "--tes-kesal") > 0) frustratedUntil = DateTime.Now.AddSeconds(4);
             if (Array.IndexOf(args, "--tes-puas") > 0) proudUntil = DateTime.Now.AddSeconds(4);
+            foreach (string a in args) // --tes-emote=1..5
+            {
+                int ek;
+                if (a.StartsWith("--tes-emote=") && int.TryParse(a.Substring(12), out ek) && ek >= 1 && ek <= 5) Emote(ek);
+                if (a.StartsWith("--tes-papan=") && int.TryParse(a.Substring(12), out ek) && ek >= 1 && ek <= 3) SetScene(ek, ek == 3 ? 0 : 1); // timer 1 menit
+            }
+            if (Array.IndexOf(args, "--tes-live") > 0) { liveStart = DateTime.Now.AddSeconds(-3590); liveHours = 0; } // pengingat jam pertama muncul 10 detik lagi (tidak disimpan)
+            if (Array.IndexOf(args, "--tes-lagu") > 0) testSong = "Kucing Oren - Lagu Ngetik Sambil Ngopi di Pagi Hari"; // pura-pura Spotify lagi muter
             if (Array.IndexOf(args, "--tes-chat") > 0) SayChat("Halo chat! Hari ini kita ngoding bareng ya~");
             foreach (string mo in new[] { "tahunbaru", "sahur", "ngabuburit", "buka", "lebaran", "17an", "natal" })
                 if (Array.IndexOf(args, "--tes-" + mo) > 0) { testMomen = mo; cfg.LastMomen = ""; }
@@ -994,6 +1078,63 @@ namespace KucingKetik
             proudUntil = DateTime.MinValue;
             act = keepAct;
 
+            // emote cepat (pose di tengah animasi)
+            Act keepAct3 = act; act = Act.Ngetik;
+            for (int k = 1; k <= 5; k++)
+            {
+                emoteKind = k; emoteStart = now.AddSeconds(-EmoteDur * 0.45);
+                if (k == 5) welcomeStart = now.AddSeconds(-1.2);
+                using (Graphics g = Begin(canvas)) DrawHome(g, now, 2.1f, false);
+                canvas.Save(Path.Combine(folder, "emote_" + k + ".png"));
+            }
+            emoteKind = 0; emoteStart = DateTime.MinValue; welcomeStart = DateTime.MinValue;
+            // papan scene
+            for (int s = 1; s <= 3; s++)
+            {
+                scene = s; sceneEnd = s == 3 ? DateTime.MinValue : now.AddSeconds(4 * 60 + 37);
+                welcomeStart = DateTime.MinValue;
+                using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+                canvas.Save(Path.Combine(folder, "papan_" + s + ".png"));
+            }
+            string keepKet = cfg.BrbKet;
+            cfg.BrbKet = "Makan dulu~"; scene = 2; sceneEnd = now.AddSeconds(5 * 60);
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "papan_2_makan.png"));
+            cfg.BrbKet = "Sholat dulu~";
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "papan_2_sholat.png"));
+            cfg.BrbKet = keepKet;
+            using (BrbDialog d = new BrbDialog("Sholat dulu~", 5))
+            {
+                d.Show(); Application.DoEvents();
+                using (Bitmap bm = new Bitmap(d.Width, d.Height)) { d.DrawToBitmap(bm, new Rectangle(0, 0, d.Width, d.Height)); bm.Save(Path.Combine(folder, "dialog_brb.png")); }
+                d.Close();
+            }
+            scene = 1; sceneEnd = now.AddSeconds(-1); welcomeStart = now.AddSeconds(-1);
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "papan_1_mulai.png"));
+            // timer live
+            scene = 0; sceneEnd = DateTime.MinValue; welcomeStart = DateTime.MinValue;
+            liveStart = now.AddSeconds(-(3600 + 23 * 60 + 45));
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "live_badge.png"));
+            liveStart = DateTime.MinValue; liveLast = "01:23:45"; scene = 3; welcomeStart = DateTime.MinValue;
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 4.5f, false);
+            canvas.Save(Path.Combine(folder, "live_ending.png"));
+            liveLast = "";
+            scene = 0; sceneEnd = DateTime.MinValue; welcomeStart = DateTime.MinValue; act = keepAct3;
+            // label lagu Spotify (sendiri & bareng timer live)
+            songTitle = "Kucing Oren - Lagu Ngetik Sambil Ngopi di Pagi Hari"; songNew = DateTime.MinValue;
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "lagu.png"));
+            songTitle = "Hujan - Pagi"; liveStart = now.AddSeconds(-(2 * 3600 + 5 * 60));
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "lagu_live.png"));
+            songTitle = "Kucing Oren - Lagu Ngetik Sambil Ngopi di Pagi Hari";
+            using (Graphics g = Begin(canvas)) DrawHome(g, now, 1.7f, false);
+            canvas.Save(Path.Combine(folder, "lagu_live_panjang.png"));
+            songTitle = ""; liveStart = DateTime.MinValue;
+
             // momen, cuaca & baterai (cuaca dipaksa cerah supaya barang khasnya kelihatan jelas)
             testWeather = 0;
             foreach (string mo in new[] { "tahunbaru", "sahur", "ngabuburit", "buka", "lebaran", "17an", "natal" })
@@ -1052,6 +1193,7 @@ namespace KucingKetik
             if (kbHook != IntPtr.Zero) Native.UnhookWindowsHookEx(kbHook);
             if (msHook != IntPtr.Zero) Native.UnhookWindowsHookEx(msHook);
             Native.UnregisterHotKey(Handle, ChatHotkeyId);
+            for (int i = 0; i < EmoteKeys.Length; i++) Native.UnregisterHotKey(Handle, EmoteHotkeyBase + i);
             if (netChanged != null) System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= netChanged;
             if (chatBox != null) chatBox.Close();
             cfg.X = Left; cfg.Y = Top;
@@ -1180,6 +1322,9 @@ namespace KucingKetik
                 cfg.AppMeeting = f.AppMeeting; cfg.AppDesain = f.AppDesain; cfg.AppBaca = f.AppBaca;
                 LoadExtraApps();
                 cfg.ChatKey = f.ChatKey;
+                cfg.EmoteKey = f.EmoteKey;
+                cfg.PapanMulai = f.PapanMulai; cfg.BrbKet = f.BrbKet; cfg.BrbMin = f.BrbMin; cfg.PapanEnding = f.PapanEnding; cfg.Lagu = f.Lagu;
+                if (IsHandleCreated) RegisterEmoteKeys();
                 cfg.Lebaran = f.Lebaran; cfg.Buka = f.Buka; momenDay = DateTime.MinValue; // tanggal Lebaran / jam buka diedit manual
                 if (f.Kota.Trim() != cfg.Kota.Trim()) { cfg.Kota = f.Kota; wxLevel = -1; wxErr = null; wxNext = DateTime.MinValue; } // kota diganti -> ambil ulang
                 if (IsHandleCreated) RegisterChatKey();
@@ -1424,17 +1569,17 @@ namespace KucingKetik
             return found;
         }
 
-        // Spotify sedang memutar = judul jendelanya "Artis - Lagu" (bukan "Spotify ...")
-        static bool SpotifyPlaying()
+        // judul jendela Spotify = "Artis - Lagu" saat diputar, "Spotify ..." saat berhenti -> "" kalau tidak ada lagu
+        static string SpotifyTitle()
         {
-            bool on = false;
+            string on = "";
             Process[] ps = Process.GetProcessesByName("Spotify");
             foreach (Process p in ps)
             {
                 try
                 {
                     string t = p.MainWindowTitle;
-                    if (t.Length > 0 && !t.StartsWith("Spotify")) on = true;
+                    if (t.Length > 0 && !t.StartsWith("Spotify") && t != "Advertisement") on = t;
                 }
                 catch { }
                 p.Dispose();
@@ -1462,11 +1607,17 @@ namespace KucingKetik
                 float peak = AudioMeter.Peak();               // -1 = tidak bisa dibaca -> anggap ada suara
                 if (peak < 0 || peak > 0.003f) lastSound = now;
             }
-            if (frame % 60 == 0) spotifyOn = SpotifyPlaying();
+            if (frame % 60 == 0)
+            {
+                string st = testSong ?? SpotifyTitle();
+                if (st != songTitle) { songTitle = st; if (st.Length > 0) songNew = now; }
+                spotifyOn = st.Length > 0;
+            }
             if (frame % 60 == 20) browserMusic = ScanBrowsersForMusic();
             if (frame % 60 == 30) CheckSettingsFile();
             if (frame % 60 == 40) CheckBattery(now);
             if (frame % 30 == 10) CheckWeather(now);
+            UpdateScene(now);
             if (frame % 900 == 0) SaveCfg(); // simpan tiap ~30 detik
 
             act = modeOverride >= 0 ? (Act)modeOverride : cfg.Mode >= 0 ? (Act)cfg.Mode : autoAct;
@@ -1476,8 +1627,8 @@ namespace KucingKetik
             bool obsActive = cfg.ObsMode > 0 && obsWin != null && obsWin.Visible;
             double idle = (now - lastInput).TotalSeconds;
             bool lazy = act == Act.Ngetik || act == Act.Laptop || (act == Act.Baca && idle > 60); // nonton, game, meeting, desain & baca aktif tetap di meja
-            if (!away && cfg.Walk && lazy && !obsActive && idle > WanderAfterSeconds && Visible && !wasNear) StartWalk(now);
-            bool sleeping = !away && !cfg.Walk && lazy && idle > SleepAfterSeconds && !wasNear;
+            if (!away && cfg.Walk && lazy && !obsActive && scene == 0 && idle > WanderAfterSeconds && Visible && !wasNear) StartWalk(now);
+            bool sleeping = !away && !cfg.Walk && lazy && scene == 0 && idle > SleepAfterSeconds && !wasNear;
 
             float tl = (sleeping || heldL.Count > 0 || now < leftUntil) ? 1f : 0f;
             float tr = (sleeping || heldR.Count > 0 || now < rightUntil) ? 1f : 0f;
@@ -1507,7 +1658,8 @@ namespace KucingKetik
             //   diam lama di meja                       -> 15 fps
             //   selain itu                              -> 30 fps
             bool busy = MouseActive(now) || music || now < bubbleEnd || now < welcomeStart.AddSeconds(WelcomeDur) || now < petUntil || (now - lastScroll).TotalSeconds < 1
-                        || now < scrollAnimUntil || now < frustratedUntil || now < proudUntil || now < copyPeekUntil || now < plugUntil;
+                        || now < scrollAnimUntil || now < frustratedUntil || now < proudUntil || now < copyPeekUntil || now < plugUntil
+                        || (now - emoteStart).TotalSeconds < EmoteDur || scene > 0 || Live || SongShown;
             int iv = (!Visible && !obsActive) ? (peeking ? 33 : 250)
                    : (sleeping || (away && wState == Walk.Tidur)) && !busy ? 100
                    : ((!away && idle > 20) || (away && wState == Walk.Diam && !chasing && !wIdleAct && !wPerched)) && !busy ? 66
@@ -1626,7 +1778,7 @@ namespace KucingKetik
 
         void UpdateTimeEvents(DateTime now, double idle)
         {
-            bool dnd = act == Act.Meeting || (obsWin != null && obsWin.Visible); // mode Jangan Ganggu saat meeting atau stream OBS
+            bool dnd = act == Act.Meeting || (obsWin != null && obsWin.Visible) || scene > 0; // mode Jangan Ganggu saat meeting, stream OBS, atau papan scene
             if (dnd)
             {
                 welcomePending = false;
@@ -2161,9 +2313,176 @@ namespace KucingKetik
             if (miChat != null) SyncMenu();
         }
 
+        // ---------------- emote cepat (EmoteKey + 1..5) ----------------
+        const int EmoteHotkeyBase = 11;
+        const double EmoteDur = 2.6;
+        static readonly string[] EmoteName = { "Tepuk tangan", "Kaget", "Ketawa", "Sedih", "GG!" };
+        int emoteKind = 0;
+        DateTime emoteStart = DateTime.MinValue;
+        string emoteKeyReg = null;
+        bool emoteKeyOk = false;
+
+        bool EmoteKeyOff { get { string k = cfg.EmoteKey.Trim().ToLowerInvariant(); return k.Length == 0 || k == "mati" || k == "off"; } }
+
+        void RegisterEmoteKeys()
+        {
+            if (emoteKeyReg == cfg.EmoteKey) return;
+            for (int i = 0; i < EmoteKeys.Length; i++) Native.UnregisterHotKey(Handle, EmoteHotkeyBase + i);
+            emoteKeyReg = cfg.EmoteKey; emoteKeyOk = false;
+            if (EmoteKeyOff) return;
+            int mods, vk, ok = 0;
+            string err = null;
+            if (!ParseHotkey(cfg.EmoteKey + "+1", out mods, out vk)) err = "EmoteKey \"" + cfg.EmoteKey + "\" tidak dikenal. Contoh: Ctrl+Alt";
+            else
+            {
+                for (int i = 0; i < EmoteKeys.Length; i++) if (Native.RegisterHotKey(Handle, EmoteHotkeyBase + i, mods | 0x4000, EmoteKeys[i])) ok++;
+                emoteKeyOk = ok == EmoteKeys.Length;
+                if (!emoteKeyOk) err = "Sebagian " + cfg.EmoteKey + "+1..5 sudah dipakai aplikasi lain. Ganti EmoteKey di settings.ini.";
+            }
+            if (err != null && tray != null) tray.ShowBalloonTip(6000, "Emote", err, ToolTipIcon.Warning);
+        }
+
+        // 1 tepuk tangan, 2 kaget, 3 ketawa, 4 sedih, 5 GG (lompat + konfeti)
+        void Emote(int k)
+        {
+            DateTime now = DateTime.Now;
+            emoteKind = k; emoteStart = now;
+            if (k == 5) welcomeStart = now;
+        }
+
+        // ---------------- papan scene stream (Starting soon / BRB / Ending) ----------------
+        // tombol: EmoteKey + 6 starting soon 5 mnt, + 7 BRB 5 mnt, + 8 ending, + 0 tutup papan
+        static readonly int[] EmoteKeys = { 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x30, 0x39 }; // 1-5 emote, 6-8 papan, 0 tutup papan, 9 timer live
+        static readonly string[] SceneName = { "", "Starting soon", "BRB", "Ending" };
+        int scene = 0;                        // 0 tidak ada, 1 starting soon, 2 BRB, 3 ending
+        DateTime sceneEnd = DateTime.MinValue; // akhir hitung mundur (MinValue = tanpa timer)
+        DateTime sceneDoneClose = DateTime.MaxValue;
+
+        void SetScene(int s, int minutes)
+        {
+            DateTime now = DateTime.Now;
+            scene = s;
+            sceneEnd = s > 0 && minutes > 0 ? now.AddMinutes(minutes) : DateTime.MinValue;
+            sceneDoneClose = DateTime.MaxValue;
+            if (s > 0)
+            {
+                if (away && wState != Walk.Pulang) wState = Walk.Pulang; // lagi jalan-jalan -> balik ke meja dulu
+                bubbleEnd = now; // tutup balon yang sedang tampil
+            }
+            if (s != 3) liveLast = "";
+            if (s == 3) welcomeStart = now; // ending: lompat + melambai
+            if (s == 3 && Live) SetLive(false); // ending -> timer live berhenti, durasinya tampil di papan
+            if (miScene != null) SyncMenu();
+        }
+
+        // BRB karena sholat -> pakai peci & merem tenang (bukan tidur)
+        bool BrbSholat { get { return Regex.IsMatch(cfg.BrbKet, "s(h)?[ao]l(l)?at|ibadah", RegexOptions.IgnoreCase); } }
+
+        BrbDialog brbDlg;
+        void OpenBrb()
+        {
+            if (brbDlg != null && !brbDlg.IsDisposed) { brbDlg.Activate(); return; }
+            brbDlg = new BrbDialog(cfg.BrbKet, cfg.BrbMin);
+            brbDlg.Icon = trayIcon;
+            brbDlg.Started = delegate(string ket, int min)
+            {
+                cfg.BrbKet = ket; cfg.BrbMin = min; SaveCfg();
+                SetScene(2, min);
+            };
+            brbDlg.Show();
+            brbDlg.Activate();
+        }
+
+        void SceneHotkey(int i)
+        {
+            if (i == 0) SetScene(1, 5);
+            else if (i == 1) SetScene(2, cfg.BrbMin); // pakai keterangan & waktu BRB terakhir
+            else if (i == 2) SetScene(3, 0);
+            else if (i == 3) SetScene(0, 0);
+            else SetLive(!Live);
+        }
+
+        // dipanggil dari Tick: starting soon selesai -> "MULAI!" + konfeti, papan tutup sendiri 6 detik kemudian
+        void UpdateScene(DateTime now)
+        {
+            if (scene == 1 && sceneEnd != DateTime.MinValue && now >= sceneEnd && sceneDoneClose == DateTime.MaxValue)
+            {
+                sceneDoneClose = now.AddSeconds(6);
+                welcomeStart = now;
+                SetLive(true); // stream mulai -> timer live jalan
+            }
+            if (now >= sceneDoneClose) SetScene(0, 0);
+            UpdateLive(now);
+        }
+
+        // teks baris kedua papan: hitung mundur / status
+        string SceneTimer(DateTime now, float t)
+        {
+            if (scene == 3) return liveLast.Length > 0 && t % 6 >= 3 ? "live " + liveLast : "sampai jumpa~";
+            if (sceneEnd == DateTime.MinValue) return scene == 2 ? "zzz..." : "siap-siap~";
+            TimeSpan left = sceneEnd - now;
+            int secs = (int)Math.Ceiling(left.TotalSeconds);
+            if (secs > 0) return (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00");
+            if (scene == 1) return "MULAI!";
+            return t % 1.2f < 0.8f ? "sebentar lagi..." : "";
+        }
+
+        // ===== timer live: LIVE 01:23:45 di meja + pengingat minum tiap jam =====
+        DateTime liveStart = DateTime.MinValue; // MinValue = timer mati
+        int liveHours = 0;                      // pengingat jam ke-berapa yang sudah muncul
+        string liveLast = "";                   // durasi live terakhir, tampil di papan Ending
+        bool Live { get { return liveStart != DateTime.MinValue; } }
+
+        void SetLive(bool on)
+        {
+            DateTime now = DateTime.Now;
+            if (on && !Live) { liveStart = now; liveHours = 0; liveLast = ""; }
+            else if (!on && Live) { liveLast = LiveText(now); liveStart = DateTime.MinValue; }
+            else return;
+            cfg.LiveMulai = Live ? liveStart.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : "";
+            SaveCfg();
+            if (miLive != null) SyncMenu();
+        }
+
+        // aplikasi dibuka ulang (build ulang / restart) di tengah stream -> timer lanjut, kalau belum lewat 24 jam
+        void RestoreLive()
+        {
+            DateTime st;
+            if (cfg.LiveMulai.Length == 0) return;
+            if (DateTime.TryParseExact(cfg.LiveMulai, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out st)
+                && st <= DateTime.Now && (DateTime.Now - st).TotalHours < 24)
+            {
+                liveStart = st;
+                liveHours = (int)(DateTime.Now - st).TotalHours; // pengingat yang sudah lewat tidak diulang
+            }
+            else { cfg.LiveMulai = ""; SaveCfg(); }
+        }
+
+        string LiveText(DateTime now)
+        {
+            TimeSpan d = now - liveStart;
+            if (d < TimeSpan.Zero) d = TimeSpan.Zero;
+            return ((int)d.TotalHours).ToString("00") + ":" + d.Minutes.ToString("00") + ":" + d.Seconds.ToString("00");
+        }
+
+        // tiap genap 1 jam live: ingatkan minum (ditunda selama papan scene tampil)
+        void UpdateLive(DateTime now)
+        {
+            if (!Live || scene > 0) return;
+            int h = (int)(now - liveStart).TotalHours;
+            if (h <= liveHours) return;
+            liveHours = h;
+            SayChat(h == 1 ? "Udah 1 jam live! Minum dulu yuk~"
+                  : h == 2 ? "2 jam live! Minum & regangin badan dulu~"
+                  : "Udah " + h + " jam live! Minum, istirahatin mata juga ya~");
+        }
+
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == 0x0312 && m.WParam.ToInt32() == ChatHotkeyId) // WM_HOTKEY
+            int hk = m.Msg == 0x0312 ? m.WParam.ToInt32() : -1; // WM_HOTKEY
+            if (hk >= EmoteHotkeyBase && hk < EmoteHotkeyBase + 5) { Emote(hk - EmoteHotkeyBase + 1); return; }
+            if (hk >= EmoteHotkeyBase + 5 && hk < EmoteHotkeyBase + EmoteKeys.Length) { SceneHotkey(hk - EmoteHotkeyBase - 5); return; }
+            if (hk == ChatHotkeyId)
             {
                 try { OpenChat(); }
                 catch (Exception ex) { try { File.AppendAllText(Path.Combine(Settings.Dir, "error.log"), DateTime.Now + " " + ex + Environment.NewLine); } catch { } }
@@ -2917,6 +3236,212 @@ namespace KucingKetik
             }
         }
 
+        // papan scene dipegang dua tangan di depan meja (menggantikan keyboard / laptop / dll.)
+        void DrawSceneBoard(Graphics g, DateTime now, float t, bool cat, PointF ls, PointF rs)
+        {
+            float bob = scene == 2 ? 0f : (float)Math.Sin(t * 2.5) * 1.5f;
+            float x = 58, y = 105 + bob, w = 144, h = 47; // bersandar di meja, tidak menutupi mulut
+            PointF lp = P(x + 14, y + 3), rp = P(x + w - 14, y + 3);
+            if (scene == 3) rp = P(206 + (float)Math.Sin(t * 10) * 8f, 64); // ending: satu tangan melambai
+            if (cat) { DrawArm(g, ls, lp); DrawArm(g, rs, rp); }
+            using (GraphicsPath fr = RoundRect(x, y, w, h, 8)) FillDrawPath(g, fr, Palette.C(0xA8744D), Palette.C(0x4E3220), 2.5f);
+            using (GraphicsPath pp = RoundRect(x + 5, y + 5, w - 10, h - 10, 5)) FillDrawPath(g, pp, Palette.C(0xFFF8E7), Palette.C(0xC9A57A), 1.2f);
+            string title = scene == 1 ? cfg.PapanMulai : scene == 2 ? "BRB · " + cfg.BrbKet : cfg.PapanEnding;
+            Color tc = Palette.C(scene == 1 ? 0xE76F51 : scene == 2 ? 0x5B7FDB : 0xFF5C8A);
+            DrawFitText(g, title, x + 9, y + 5, w - 18, 16, 12.5f, Palette.C(0x4E3220));
+            string tm = SceneTimer(now, t);
+            bool big = tm.Length <= 6;
+            DrawFitText(g, tm, x + 9, y + 20, w - 18, 22, big ? 19f : 13f, tc);
+            if (cat) { DrawPaw(g, lp, true, false); DrawPaw(g, rp, true, false); }
+        }
+
+        // badge merah "● LIVE 01:23:45" di depan meja (titik putih berkedip)
+        float DrawLiveBadge(Graphics g, bool left) // left = mepet kiri (berbagi tempat dengan label lagu); hasil: tepi kanan badge
+        {
+            DateTime now = DateTime.Now;
+            string txt = "LIVE  " + LiveText(now);
+            using (Font f = new Font("Segoe UI", 12.5f, FontStyle.Bold, GraphicsUnit.Pixel))
+            {
+                float tw = g.MeasureString(txt, f).Width, w = tw + 26, h = 22, x = left ? 12 : 130 - w / 2, y = 166;
+                using (GraphicsPath p = RoundRect(x, y, w, h, 11)) FillDrawPath(g, p, Palette.C(0xE63946), Palette.C(0x7A1C24), 2f);
+                if (now.Millisecond < 650) using (SolidBrush d = new SolidBrush(Color.White)) g.FillEllipse(d, x + 8, y + 7, 8, 8);
+                using (SolidBrush b = new SolidBrush(Color.White))
+                using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
+                {
+                    sf.LineAlignment = StringAlignment.Center;
+                    g.DrawString(txt, f, b, new RectangleF(x + 18, y, tw + 4, h), sf);
+                }
+                return x + w;
+            }
+        }
+
+        // label lagu Spotify di depan meja: ikon not hijau + judul yang berjalan kalau kepanjangan
+        void DrawSongTag(Graphics g, float x0, float x1)
+        {
+            DateTime now = DateTime.Now;
+            float y = 166, h = 22;
+            bool fresh = (now - songNew).TotalSeconds < 1.5; // lagu baru: tepi hijau menyala sebentar
+            using (GraphicsPath p = RoundRect(x0, y, x1 - x0, h, 11))
+                FillDrawPath(g, p, Palette.C(0x1F2430), fresh ? Palette.C(0x1DB954) : Palette.C(0x0E1117), fresh ? 2.6f : 2f);
+            using (SolidBrush gb = new SolidBrush(Palette.C(0x1DB954))) // not balok kecil
+            {
+                float nx = x0 + 9, ny = y + 5;
+                g.FillEllipse(gb, nx, ny + 8, 5.5f, 4.5f);
+                g.FillEllipse(gb, nx + 7, ny + 6.5f, 5.5f, 4.5f);
+                g.FillRectangle(gb, nx + 4, ny, 1.6f, 10.5f);
+                g.FillRectangle(gb, nx + 11, ny - 1.5f, 1.6f, 10.5f);
+                g.FillPolygon(gb, new[] { P(nx + 4, ny), P(nx + 12.6f, ny - 1.5f), P(nx + 12.6f, ny + 1.5f), P(nx + 4, ny + 3) });
+            }
+            RectangleF box = new RectangleF(x0 + 25, y, x1 - x0 - 33, h);
+            using (Font f = new Font("Segoe UI", 12f, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (SolidBrush b = new SolidBrush(Color.White))
+            using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
+            {
+                sf.LineAlignment = StringAlignment.Center;
+                float tw = g.MeasureString(songTitle, f).Width;
+                GraphicsState st = g.Save();
+                g.SetClip(box, CombineMode.Intersect);
+                if (tw <= box.Width) g.DrawString(songTitle, f, b, new RectangleF(box.X, box.Y, box.Width + 4, h), sf);
+                else
+                {
+                    float gap = 40, off = (Environment.TickCount / 1000f * 28f) % (tw + gap); // jalan ke kiri, 28 px/detik
+                    g.DrawString(songTitle, f, b, new RectangleF(box.X - off, box.Y, tw + 4, h), sf);
+                    g.DrawString(songTitle, f, b, new RectangleF(box.X - off + tw + gap, box.Y, tw + 4, h), sf);
+                }
+                g.Restore(st);
+            }
+        }
+
+        // tulisan di tengah kotak, ukuran huruf mengecil sendiri kalau kepanjangan
+        static void DrawFitText(Graphics g, string s, float x, float y, float w, float h, float size, Color c)
+        {
+            if (string.IsNullOrEmpty(s)) return;
+            for (; ; size -= 0.5f)
+                using (Font f = new Font("Segoe UI", size, FontStyle.Bold, GraphicsUnit.Pixel))
+                {
+                    if (size > 7.5f && g.MeasureString(s, f).Width > w) continue;
+                    using (SolidBrush b = new SolidBrush(c))
+                    using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
+                    {
+                        sf.Alignment = StringAlignment.Center; sf.LineAlignment = StringAlignment.Center;
+                        sf.Trimming = StringTrimming.EllipsisCharacter;
+                        g.DrawString(s, f, b, new RectangleF(x, y, w, h), sf);
+                    }
+                    return;
+                }
+        }
+
+        // efek emote: "prok prok!", "!?", "HAHAHA", air mata, "GG!"
+        void DrawEmote(Graphics g, int k, float ep, float t, float hy)
+        {
+            int a = (int)(255 * Math.Max(0f, Math.Min(1f, Math.Min(ep * 6f, (1 - ep) * 4f))));
+            switch (k)
+            {
+                case 1:
+                    Glyph(g, "prok prok!", 15, Color.FromArgb(a, 0xF4, 0xA3, 0x00), 92, 2 + hy - ep * 6);
+                    if (Math.Abs(Math.Sin(t * 18)) < 0.35) // garis kecil tiap tangan bertemu
+                        using (Pen p = RoundPen(Color.FromArgb(a, 0xFF, 0xC8, 0x3D), 2f))
+                        {
+                            g.DrawLine(p, 130, 92, 130, 84); g.DrawLine(p, 121, 94, 115, 88); g.DrawLine(p, 139, 94, 145, 88);
+                        }
+                    break;
+                case 2:
+                    Glyph(g, "!?", 28, Color.FromArgb(a, 0xFF, 0x5A, 0x5A), 186, 2 + hy);
+                    using (SolidBrush sw = new SolidBrush(Color.FromArgb(a * 220 / 255, 120, 200, 255)))
+                        g.FillEllipse(sw, 70, 50 + hy + ep * 10, 7, 10);
+                    break;
+                case 3:
+                    {
+                        int[] cols = { 0xFF5C8A, 0xF4A300, 0x3A86FF };
+                        string ha = "HAHAHA";
+                        for (int i = 0; i < ha.Length; i++)
+                            Glyph(g, ha[i].ToString(), 15, Color.FromArgb(a, Palette.C(cols[i % 3])), 70 + i * 20,
+                                  6 + hy - ep * 10 - (float)Math.Abs(Math.Sin(t * 10 + i)) * 5f);
+                        using (SolidBrush tear = new SolidBrush(Color.FromArgb(a * 200 / 255, 120, 200, 255))) // air mata bahagia
+                        {
+                            g.FillEllipse(tear, 92, 78 + hy, 6, 8);
+                            g.FillEllipse(tear, 162, 78 + hy, 6, 8);
+                        }
+                    }
+                    break;
+                case 4:
+                    {
+                        Color tc = Color.FromArgb(a * 215 / 255, 80, 165, 240), th = Color.FromArgb(a * 150 / 255, 255, 255, 255);
+                        // genangan air mata di meja, makin lama makin lebar
+                        float pw = 14 + Math.Min(1f, ep * 2f) * 22;
+                        using (SolidBrush pd = new SolidBrush(Color.FromArgb(a * 170 / 255, 80, 165, 240)))
+                        {
+                            g.FillEllipse(pd, 96 - pw / 2, 146, pw, 7);
+                            g.FillEllipse(pd, 164 - pw / 2, 146, pw, 7);
+                        }
+                        // sungai air mata: pita bergelombang dari mata turun ke dagu
+                        foreach (float ex in new[] { 108f, 152f })
+                        {
+                            float dirx = ex < 130 ? -1 : 1;
+                            PointF[] l = new PointF[7], r = new PointF[7];
+                            for (int i = 0; i < 7; i++)
+                            {
+                                float yy = 84 + hy + i * 7f, wob = (float)Math.Sin(t * 14 - i * 0.9) * 1.6f;
+                                float cx = ex + dirx * (i * 1.6f) + wob, w = 3.2f + i * 0.35f;
+                                l[i] = P(cx - w, yy); r[6 - i] = P(cx + w, yy);
+                            }
+                            using (GraphicsPath river = new GraphicsPath())
+                            {
+                                river.AddCurve(l);
+                                river.AddCurve(r);
+                                river.CloseFigure();
+                                using (SolidBrush b = new SolidBrush(tc)) g.FillPath(b, river);
+                            }
+                            using (Pen hl = RoundPen(th, 1.4f)) g.DrawLine(hl, ex + dirx * 2 - 1.5f, 88 + hy, ex + dirx * 6 - 1.5f, 110 + hy);
+                            // tetesan muncrat ke samping (ala anime)
+                            using (SolidBrush b = new SolidBrush(tc))
+                                for (int i = 0; i < 3; i++)
+                                {
+                                    float ph = (t * 1.8f + i / 3f) % 1f;
+                                    float dx = ex + dirx * (8 + ph * 34), dy = 80 + hy - (float)Math.Sin(ph * Math.PI) * 16 + ph * 22;
+                                    g.FillEllipse(b, dx - 3, dy - 3, 6, 7);
+                                }
+                            // tetesan jatuh dari dagu ke meja
+                            using (SolidBrush b = new SolidBrush(tc))
+                            {
+                                float ph = (t * 2.2f + (ex < 130 ? 0 : 0.5f)) % 1f;
+                                g.FillEllipse(b, ex + dirx * 10 - 2.5f, 128 + hy + ph * (146 - 128 - hy), 5, 7);
+                            }
+                        }
+                        using (Pen brow = RoundPen(pal.Outline, 3f)) // alis sedih: ujung dalam naik
+                        {
+                            g.DrawLine(brow, 96, 69 + hy, 115, 60 + hy);
+                            g.DrawLine(brow, 164, 69 + hy, 145, 60 + hy);
+                        }
+                        // "HUWAAA" bergetar
+                        string hw = "HUWAAA";
+                        for (int i = 0; i < hw.Length; i++)
+                            Glyph(g, hw[i].ToString(), 15 + (i > 2 ? 2 : 0), Color.FromArgb(a, 0x3A, 0x7B, 0xD5),
+                                  176 + i * 12 + (float)Math.Sin(t * 40 + i) * 1.2f, 22 + hy + (float)Math.Sin(t * 36 + i * 2) * 1.5f - i * 1.5f);
+                        Glyph(g, "hiks", 11, Color.FromArgb(a * 200 / 255, 0x5B, 0x7F, 0xDB), 52, 40 + hy - ep * 8);
+                    }
+                    break;
+                case 5:
+                    {
+                        float s = 1f + (float)Math.Abs(Math.Sin(t * 8)) * 0.15f;
+                        GraphicsState st = g.Save(); // "GG!" di pojok kanan atas, berdenyut, garis tepi gelap biar kebaca
+                        g.TranslateTransform(214, 22);
+                        g.ScaleTransform(s, s);
+                        using (GraphicsPath gp = new GraphicsPath())
+                        using (FontFamily ff = new FontFamily("Segoe UI"))
+                        {
+                            gp.AddString("GG!", ff, (int)FontStyle.Bold, 30, new PointF(-28, -20), StringFormat.GenericDefault);
+                            using (Pen o = new Pen(Color.FromArgb(a, 0x9A, 0x6B, 0x00), 4f) { LineJoin = LineJoin.Round }) g.DrawPath(o, gp);
+                            using (SolidBrush b = new SolidBrush(Color.FromArgb(a, 0xFF, 0xD4, 0x3B))) g.FillPath(b, gp);
+                        }
+                        g.Restore(st);
+                        Glyph(g, "✦", 14, Color.FromArgb(a, 0xFF, 0x5C, 0x8A), 184, 0);
+                        Glyph(g, "✦", 12, Color.FromArgb(a, 0x5B, 0xC0, 0xEB), 240, 38);
+                    }
+                    break;
+            }
+        }
+
         // ---------------- gambar cuaca & momen ----------------
         // berawan: dua awan di pojok atas bergeser pelan
         // gerimis / hujan / petir: rintik di kiri-kanan kucing (makin deras), cipratan di meja, kilat (petir: sering, awan gelap)
@@ -3431,6 +3956,14 @@ namespace KucingKetik
             int bites = (int)(kc / 3.2f);
             bool biting = momen == Momen.Agustusan && cat && !sleeping && bites > 0 && kc % 3.2f < 0.45f;
             if (biting) hy -= 3f;
+            // emote cepat
+            float ep = (float)((now - emoteStart).TotalSeconds / EmoteDur);
+            int emote = cat && !sleeping && ep >= 0 && ep < 1 ? emoteKind : 0;
+            clapK = emote == 1 ? Math.Min(1f, Math.Min(ep, 1 - ep) * 8f) : 0f;
+            if (emote == 2) hy -= (float)Math.Sin(Math.Min(1f, ep * 4) * Math.PI) * 12f; // kaget: loncat
+            else if (emote == 3) hy -= (float)Math.Abs(Math.Sin(t * 14)) * 3f;           // ketawa: badan berguncang
+            else if (emote == 4) hy += 3f + (float)Math.Abs(Math.Sin(t * 11)) * 2.5f;   // nangis: sesenggukan
+            if (scene == 2 && cat && emote == 0) hy += BrbSholat ? 2f : 6f;          // BRB: kepala tertunduk (tidur / sholat)
             DrawWeather(g, t, weather);
 
             // siklus makan popcorn (0 = tangan di ember, 1 = di mulut)
@@ -3486,8 +4019,24 @@ namespace KucingKetik
                 else if (proud) { f.Eyes = 2; f.Tongue = false; f.Puff = 0; f.Munch = 0; }
                 else if (copyPeek) { f.Big = true; f.MouthO = true; f.Puff = 0; f.Munch = 0; f.Shades = false; }
                 if (welcome) { f.Eyes = 2; f.Yawn = 0.45f; f.Puff = 0; f.Munch = 0; f.MouthO = false; } // ^o^
+                if (emote == 1) f.Eyes = 2;
+                else if (emote == 2) { f.Eyes = 0; f.Big = true; f.MouthO = true; f.Yawn = 0; f.Shades = false; }
+                else if (emote == 3) { f.Eyes = 2; f.Yawn = 0.55f; f.MouthO = false; f.Puff = 0; f.Munch = 0; }
+                else if (emote == 4) // nangis kejer: mata merem, mulut meraung (bergetar)
+                {
+                    f.Eyes = 1; f.Sleepy = false; f.Tongue = false; f.MouthO = false; f.Shades = false; f.Puff = 0; f.Munch = 0;
+                    f.Yawn = 0.5f + (float)Math.Sin(t * 22) * 0.12f;
+                }
+                if (scene > 0) // papan scene: lepas aksesoris aktivitas
+                {
+                    f.Glasses = false; f.ReadingGlasses = false; f.Beret = false; f.Brows = false; f.Tongue = false; f.Glow = Color.Empty;
+                    if (scene == 1) { f.Headphones = true; f.CallMic = true; }                         // starting soon: siap-siap pakai headset
+                    else if (scene == 2) { f.Eyes = 1; f.Headphones = false; f.CallMic = false; f.Yawn = 0; f.MouthO = false; f.Big = false; f.Sleepy = false; if (BrbSholat) f.Peci = true; else f.NightCap = true; } // BRB: tidur, atau pakai peci kalau sholat
+                    else if (emote == 0) f.Eyes = 2;                                                    // ending: ^ ^
+                }
                 GraphicsState hs = g.Save();
                 if (annoyed) g.TranslateTransform((float)Math.Sin(t * 44) * 3.5f, 0);
+                else if (emote == 3) g.TranslateTransform((float)Math.Sin(t * 30) * 2f, 0);
                 DrawHead(g, hy, f);
                 g.Restore(hs);
                 if (weather == WSalju) DrawScarf(g, -breathe);             // salju: syal
@@ -3501,7 +4050,8 @@ namespace KucingKetik
 
             PointF ls = P(96, 128 - breathe), rs = P(164, 128 - breathe);
             float swipe = SwipeK(now);
-            switch (act)
+            if (scene > 0) DrawSceneBoard(g, now, t, cat, ls, rs);
+            else switch (act)
             {
                 case Act.Ngetik:
                     DrawKeyboard(g, now);
@@ -3616,7 +4166,14 @@ namespace KucingKetik
 
             if (!cat) return;
 
-            if (sleeping) DrawZzz(g, t, 184, 46);
+            if (sleeping || (scene == 2 && !BrbSholat)) DrawZzz(g, t, 184, 46);
+            if (scene == 3) // ending: hati melayang dari dua sisi
+                for (int i = 0; i < 4; i++)
+                {
+                    float ph = (t * 0.5f + i * 0.25f) % 1f;
+                    Glyph(g, "♥", 13 + (i % 2) * 4, Color.FromArgb((int)(230 * Math.Sin(ph * Math.PI)), 0xFF, 0x5C, 0x8A),
+                          (i % 2 == 0 ? 30 : 212) + (float)Math.Sin(t * 3 + i) * 6, 100 - ph * 90);
+                }
 
             if (music && !sleeping)
             {
@@ -3651,6 +4208,7 @@ namespace KucingKetik
             }
             if (petting) DrawHearts(g, now, 100, 40);
             if (welcome) DrawWelcome(g, wp, hy);
+            if (emote > 0) DrawEmote(g, emote, ep, t, hy);
             if (panic) DrawPanic(g, t, hy);
             if (annoyed) DrawAngerMark(g, 184, 34 + hy, t);
             if (proud)
@@ -3751,6 +4309,12 @@ namespace KucingKetik
 
         static void StretchPaws(float k, ref PointF lp, ref PointF rp)
         {
+            if (clapK > 0f) // emote tepuk tangan: dua tangan bertemu di depan dada
+            {
+                float gap = (float)Math.Abs(Math.Sin(cheerT * 18)) * 16f;
+                lp = Lerp(lp, P(120 - gap, 104), clapK);
+                rp = Lerp(rp, P(140 + gap, 104), clapK);
+            }
             if (cheer > 0f) // sambutan: dua tangan melambai di atas kepala
             {
                 float wv = (float)Math.Sin(cheerT * 16) * 10f;
@@ -3874,7 +4438,10 @@ namespace KucingKetik
                 using (Pen o = RoundPen(Palette.C(0x4E3220), 2.5f)) g.DrawPath(o, desk);
             }
 
-            if (cfg.Counter)
+            if (Live && SongShown) DrawSongTag(g, DrawLiveBadge(g, true) + 5, 248); // live + lagu: badge kiri, lagu kanan
+            else if (Live) DrawLiveBadge(g, false); // timer live menggantikan penghitung ketukan
+            else if (SongShown) DrawSongTag(g, 22, 238);
+            else if (cfg.Counter)
             {
                 using (Font f = new Font("Segoe UI", 12f, FontStyle.Bold, GraphicsUnit.Pixel))
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(235, 255, 236, 214)))
@@ -4353,6 +4920,9 @@ namespace KucingKetik
         List<ToolStripMenuItem> breakItems = new List<ToolStripMenuItem>();
         List<ToolStripMenuItem> obsItems = new List<ToolStripMenuItem>();
         ToolStripMenuItem miGreet, miMomen, miBaterai, miWx, miKota;
+        List<ToolStripMenuItem> emoteItems = new List<ToolStripMenuItem>();
+        ToolStripMenuItem miScene, miSceneClose, miLive, miLagu;
+        List<ToolStripMenuItem> sceneItems = new List<ToolStripMenuItem>(), sceneKeyItems = new List<ToolStripMenuItem>();
         KotaDialog kotaDlg;
 
         // jendela "Atur kota": cari -> pilih dari daftar -> simpan (Kota= di settings.ini tetap bisa diedit manual)
@@ -4386,6 +4956,41 @@ namespace KucingKetik
             menu.Items.Add(new ToolStripSeparator());
             miChat = new ToolStripMenuItem("Chat ke penonton...", null, delegate { OpenChat(); });
             menu.Items.Add(miChat);
+            ToolStripMenuItem emo = new ToolStripMenuItem("Emote");
+            for (int i = 0; i < EmoteName.Length; i++)
+            {
+                int k = i + 1;
+                ToolStripMenuItem it = new ToolStripMenuItem(EmoteName[i], null, delegate { Emote(k); });
+                emoteItems.Add(it); emo.DropDownItems.Add(it);
+            }
+            menu.Items.Add(emo);
+            miScene = new ToolStripMenuItem("Papan scene");
+            int[] sceneMins = { 3, 5, 10, 15, 0 };
+            for (int s = 1; s <= 1; s++)
+            {
+                int ss = s;
+                ToolStripMenuItem sub = new ToolStripMenuItem(SceneName[s]);
+                foreach (int mn in sceneMins)
+                {
+                    int mm = mn;
+                    ToolStripMenuItem it = new ToolStripMenuItem(mm == 0 ? "Tanpa timer" : mm + " menit", null, delegate { SetScene(ss, mm); });
+                    if (mm == 5) sceneKeyItems.Add(it);
+                    sub.DropDownItems.Add(it);
+                }
+                sceneItems.Add(sub); miScene.DropDownItems.Add(sub);
+            }
+            ToolStripMenuItem brb = new ToolStripMenuItem("BRB...", null, delegate { OpenBrb(); }); // atur keterangan & waktu
+            sceneItems.Add(brb); sceneKeyItems.Add(brb); miScene.DropDownItems.Add(brb);
+            ToolStripMenuItem end = new ToolStripMenuItem(SceneName[3], null, delegate { SetScene(3, 0); });
+            sceneItems.Add(end); sceneKeyItems.Add(end); miScene.DropDownItems.Add(end);
+            miScene.DropDownItems.Add(new ToolStripSeparator());
+            miSceneClose = new ToolStripMenuItem("Tutup papan", null, delegate { SetScene(0, 0); });
+            sceneKeyItems.Add(miSceneClose); miScene.DropDownItems.Add(miSceneClose);
+            menu.Items.Add(miScene);
+            miLive = new ToolStripMenuItem("Timer live", null, delegate { SetLive(!Live); });
+            menu.Items.Add(miLive);
+            miLagu = new ToolStripMenuItem("Tampilkan lagu Spotify", null, delegate { cfg.Lagu = !cfg.Lagu; SyncMenu(); SaveCfg(); });
+            menu.Items.Add(miLagu);
             menu.Items.Add(new ToolStripSeparator());
 
             ToolStripMenuItem mode = new ToolStripMenuItem("Aktivitas");
@@ -4550,6 +5155,16 @@ namespace KucingKetik
             miMomen.Checked = cfg.Momen;
             for (int i = 0; i < weatherItems.Count; i++) weatherItems[i].Checked = i == cfg.Cuaca;
             miWx.Text = "Cuaca: " + WeatherStatus(DateTime.Now);
+            for (int i = 0; i < sceneItems.Count; i++) sceneItems[i].Checked = scene == i + 1;
+            miSceneClose.Enabled = scene > 0;
+            miLive.Checked = Live;
+            miLagu.Checked = cfg.Lagu;
+            miLive.Text = Live ? "Timer live (" + LiveText(DateTime.Now) + ")" : "Timer live";
+            miLive.ShortcutKeyDisplayString = EmoteKeyOff ? "" : cfg.EmoteKey + "+9";
+            string[] sk = { "6", "7", "8", "0" }; // starting soon 5 mnt, BRB 5 mnt, ending, tutup
+            for (int i = 0; i < sceneKeyItems.Count; i++) sceneKeyItems[i].ShortcutKeyDisplayString = EmoteKeyOff ? "" : cfg.EmoteKey + "+" + sk[i];
+            for (int i = 0; i < emoteItems.Count; i++)
+                emoteItems[i].ShortcutKeyDisplayString = EmoteKeyOff ? "" : cfg.EmoteKey + "+" + (i + 1) + (emoteKeyOk || emoteKeyReg == null ? "" : " (bentrok?)");
             miKota.Text = cfg.Kota.Trim().Length > 0 ? "Atur kota... (" + (cfg.KotaNama.Length > 0 ? cfg.KotaNama : cfg.Kota.Trim()) + ")" : "Atur kota...";
             miBaterai.Checked = cfg.Baterai;
             miNow.Text = "Sekarang: " + detected;

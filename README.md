@@ -136,6 +136,55 @@ Pesanmu muncul di **balon chat di atas kepala kucing**, dan fokus balik lagi ke 
 - Ganti tombol pintas di `settings.ini`: `ChatKey=Ctrl+Shift+Enter` (kosongkan untuk mematikan). Kalau bentrok dengan aplikasi lain, muncul notifikasi di tray
 - Untuk ngecek: `KucingKetik.exe --tes-chat`
 
+### 🎭 Emote cepat
+Reaksi instan tanpa ngetik (juga lewat menu klik kanan **Emote**), tetap muncul walau mode OBS sedang *Jangan Ganggu*:
+
+| Tombol | Emote |
+|---|---|
+| **Ctrl+Alt+1** | Tepuk tangan, "prok prok!" |
+| **Ctrl+Alt+2** | Kaget: loncat, mata melotot, "!?" |
+| **Ctrl+Alt+3** | Ketawa: badan berguncang, "HAHAHA" warna-warni |
+| **Ctrl+Alt+4** | Nangis kejer: mata merem, mulut meraung, sungai air mata + cipratan, sesenggukan, genangan di meja, "HUWAAA" |
+| **Ctrl+Alt+5** | GG!: lompat-lompat, melambai, konfeti |
+
+Ganti tombol dasarnya di `settings.ini`: `EmoteKey=Ctrl+Shift` (kosongkan untuk mematikan). Untuk ngecek: `KucingKetik.exe --tes-emote=3`.
+
+### 🪧 Papan scene (Starting soon / BRB / Ending)
+Kucing memegang papan di depan meja (ikut tampil di jendela **Mode OBS**). Menu klik kanan **Papan scene**, pilih lama timer 3 / 5 / 10 / 15 menit atau tanpa timer.
+
+| Tombol | Papan |
+|---|---|
+| **Ctrl+Alt+6** | **Starting soon** 5 menit: pakai headset, hitung mundur. Habis → "MULAI!" + konfeti, papan tutup sendiri |
+| **Ctrl+Alt+7** | **BRB** dengan keterangan & waktu terakhir (default *Sholat dulu~*, 5 menit). Hitung mundur; habis → "sebentar lagi..." berkedip |
+| **Ctrl+Alt+8** | **Ending**: senyum ^ ^, melambai, hati beterbangan |
+| **Ctrl+Alt+0** | Tutup papan |
+
+**Atur BRB:** menu **Papan scene → BRB...** membuka jendela kecil: isi **keterangan** (ada tombol cepat Sholat / Makan / Toilet / Minum)
+dan **waktu** (menit, 0 = tanpa timer), lalu **Mulai BRB**. Isian terakhir diingat, jadi **Ctrl+Alt+7** langsung pakai itu tanpa membuka jendela.
+Kalau keterangannya sholat, kucing pakai **peci** dan merem tenang. Selain itu dia tidur pakai topi tidur + zzz.
+
+Selama papan tampil, kucing tidak jalan-jalan dan balon sapaan ditunda (chat stream & emote tetap jalan).
+Tulisan papan lain bisa diganti di `settings.ini`: `PapanMulai=`, `PapanEnding=` (huruf otomatis mengecil kalau kepanjangan).
+Untuk ngecek: `KucingKetik.exe --tes-papan=1` (2 = BRB, 3 = ending; timer 1 menit).
+
+### 🔴 Timer live
+Badge merah **● LIVE 01:23:45** di depan meja (menggantikan penghitung ketukan, ikut tampil di jendela **Mode OBS**).
+
+- Nyalakan/matikan: **Ctrl+Alt+9** atau menu klik kanan **Timer live**.
+- Otomatis **mulai** saat hitung mundur *Starting soon* habis ("MULAI!"), dan **berhenti** saat papan *Ending* dipasang. Papan Ending lalu bergantian menampilkan "sampai jumpa~" dan durasi live.
+- Tiap genap 1 jam, kucing mengingatkan **minum** lewat balon (ditunda selama papan scene tampil).
+- Waktu mulai disimpan di `settings.ini` (`LiveMulai=`), jadi timer tetap lanjut kalau aplikasi dibuka ulang di tengah stream (maks. 24 jam).
+
+Untuk ngecek: `KucingKetik.exe --tes-live` (pengingat jam pertama muncul 10 detik kemudian).
+
+### 🎵 Lagi muter (Spotify)
+Saat Spotify (aplikasi desktop) memutar lagu, judulnya tampil di depan meja: **♪ Artis - Lagu**, berjalan kalau kepanjangan,
+dengan tepi hijau menyala sebentar tiap ganti lagu. Kalau timer live juga nyala, badge LIVE di kiri dan lagu di kanan.
+Matikan lewat menu klik kanan **Tampilkan lagu Spotify** (`Lagu=0` di `settings.ini`).
+Judul diambil dari judul jendela Spotify, jadi Spotify versi web di browser tidak terbaca.
+
+Untuk ngecek: `KucingKetik.exe --tes-lagu`.
+
 ## Fitur lain
 - Klik kucing = dielus (mata ^ ^ + hati)
 - Kedip otomatis, ekor bergoyang
