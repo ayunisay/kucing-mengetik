@@ -79,7 +79,7 @@ Tanggal ulang tahun diatur di `settings.ini`: `Ultah=14-12` (format `tanggal-bul
   `--tes-sambut`, `--tes-chat`, `--tes-jumat`, `--tes-ultah`, `--tes-jendela`, `--tes-intip`, `--tes-meeting`, `--tes-desain`, `--tes-baca`, `--tes-kesal`, `--tes-puas`).
 
 ## 🎉 Momen & cuaca
-Menu klik kanan **Momen & cuaca** (kostum hari besar on/off, pilihan cuaca, reaksi baterai on/off).
+Menu klik kanan **Momen & cuaca** (kostum hari besar on/off, pilihan cuaca, reaksi baterai on/off). **Cuaca mati secara bawaan**; nyalakan lewat **Momen & cuaca → Cuaca online**.
 
 | Momen | Kapan | Yang terjadi |
 |---|---|---|

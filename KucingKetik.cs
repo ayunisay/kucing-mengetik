@@ -228,7 +228,7 @@ namespace KucingKetik
         public string LiveMulai = ""; // waktu mulai timer live (diisi otomatis, supaya timer tetap jalan walau aplikasi dibuka ulang)
         public bool Lagu = true; // tampilkan judul lagu Spotify yang sedang diputar di depan meja
         public bool Momen = true;   // kostum & ucapan hari besar (Tahun Baru, Ramadan, Lebaran, 17 Agustus, Natal)
-        public int Cuaca = 0;       // 0 cuaca online (sesuai Kota), 1 mati
+        public int Cuaca = 1;       // 0 cuaca online (sesuai Kota), 1 mati (bawaan: mati)
         public string Kota = "";    // nama kota untuk cuaca online, mis. "Bandung" (atau koordinat "-6.9, 107.6")
         public string KotaFor = "", Lat = "", Lon = "", KotaNama = ""; // hasil pencarian kota (disimpan supaya cukup dicari sekali)
         public bool Baterai = true; // reaksi baterai laptop (lemas kalau lemah, semangat kalau dicas)
@@ -335,7 +335,7 @@ namespace KucingKetik
             if (s.Headphone < 0 || s.Headphone > 2) s.Headphone = 0;
             if (s.ObsMode < 0 || s.ObsMode > 3) s.ObsMode = 0;
             if (s.BreakMin < 0 || s.BreakMin > 600) s.BreakMin = 60;
-            if (s.Cuaca < 0 || s.Cuaca > 1) s.Cuaca = 0;
+            if (s.Cuaca < 0 || s.Cuaca > 1) s.Cuaca = 1;
             if (s.BrbMin < 0 || s.BrbMin > 180) s.BrbMin = 5;
             return s;
         }
@@ -364,7 +364,7 @@ namespace KucingKetik
                     "# Papan scene: EmoteKey + 6 starting soon, + 7 BRB, + 8 ending, + 0 tutup. Tulisan papan bisa diganti:",
                     "PapanMulai=" + PapanMulai, "BrbKet=" + BrbKet, "BrbMin=" + BrbMin, "LiveMulai=" + LiveMulai, "Lagu=" + B(Lagu), "PapanEnding=" + PapanEnding,
                     "",
-                    "# Cuaca online (Open-Meteo, butuh internet; offline = cuaca tidak muncul). Cuaca: 0 online, 1 mati",
+                    "# Cuaca online (Open-Meteo, butuh internet; offline = cuaca tidak muncul). Cuaca: 0 online, 1 mati (bawaan)",
                     "# Kota: nama kotamu, mis. Kota=Bandung  (boleh \"Bandung, Jawa Barat\" atau koordinat \"-6.9, 107.6\")",
                     "Kota=" + Kota, "KotaFor=" + KotaFor, "Lat=" + Lat, "Lon=" + Lon, "KotaNama=" + KotaNama,
                     "# Momen (hari besar)",
@@ -1326,6 +1326,7 @@ namespace KucingKetik
                 cfg.PapanMulai = f.PapanMulai; cfg.BrbKet = f.BrbKet; cfg.BrbMin = f.BrbMin; cfg.PapanEnding = f.PapanEnding; cfg.Lagu = f.Lagu;
                 if (IsHandleCreated) RegisterEmoteKeys();
                 cfg.Lebaran = f.Lebaran; cfg.Buka = f.Buka; momenDay = DateTime.MinValue; // tanggal Lebaran / jam buka diedit manual
+                if (f.Cuaca != cfg.Cuaca) { cfg.Cuaca = f.Cuaca; weatherSaid = -1; wxNext = DateTime.MinValue; } // cuaca dinyalakan/dimatikan manual
                 if (f.Kota.Trim() != cfg.Kota.Trim()) { cfg.Kota = f.Kota; wxLevel = -1; wxErr = null; wxNext = DateTime.MinValue; } // kota diganti -> ambil ulang
                 if (IsHandleCreated) RegisterChatKey();
             }
